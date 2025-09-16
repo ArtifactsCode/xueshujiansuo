@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深度学习在计算机视觉中的最新进展与应用 - 学术检索助手</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a365d',      // 深蓝色主色调
+                        secondary: '#2b6cb0',    // 次要蓝色
+                        accent: '#ecc94b',       // 金色强调色
+                        light: '#f7fafc',        // 浅灰色
+                        dark: '#2d3748',         // 深灰色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                    <i class="fa fa-book text-white text-xl"></i>
+                </div>
+                <h1 class="text-xl font-bold text-primary">学术检索助手</h1>
+            </div>
+            
+            <!-- 搜索框 -->
+            <div class="hidden md:flex items-center flex-1 max-w-3xl mx-8">
+                <div class="relative w-full">
+                    <input type="text" placeholder="输入关键词、作者或机构进行搜索..." value="人工智能" 
+                           class="w-full py-2 pl-10 pr-4 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+                <button class="ml-2 px-4 py-2 bg-primary text-white rounded-full hover:bg-secondary transition-all-300">
+                    搜索
+                </button>
+            </div>
+            
+            <!-- 用户菜单 -->
+            <div class="flex items-center space-x-4">
+                <button class="text-gray-600 hover:text-primary transition-all-300">
+                    <i class="fa fa-bell text-xl"></i>
+                </button>
+                <button class="text-gray-600 hover:text-primary transition-all-300">
+                    <i class="fa fa-history text-xl"></i>
+                </button>
+                <div class="relative">
+                    <button id="userMenuButton" class="flex items-center space-x-2 focus:outline-none">
+                        <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                            <i class="fa fa-user text-gray-600"></i>
+                        </div>
+                        <span class="hidden md:inline text-sm font-medium">登录/注册</span>
+                        <i class="fa fa-caret-down text-gray-500"></i>
+                    </button>
+                    <!-- 用户下拉菜单 -->
+                    <div id="userMenu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">登录</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">注册</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">个人中心</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">我的收藏</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">设置</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端搜索框 -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <input type="text" placeholder="输入关键词、作者或机构进行搜索..." value="人工智能" 
+                       class="w-full py-2 pl-10 pr-4 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区 -->
+    <main class="flex-1 container mx-auto px-4 py-6">
+        <!-- 搜索路径 -->
+        <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
+            <div class="flex items-center text-sm text-gray-500">
+                <a href="index.html" class="hover:text-primary">首页</a>
+                <i class="fa fa-angle-right mx-2 text-gray-400"></i>
+                <a href="search-results.html" class="hover:text-primary">搜索结果</a>
+                <i class="fa fa-angle-right mx-2 text-gray-400"></i>
+                <span class="text-primary font-medium">深度学习在计算机视觉中的最新进展与应用</span>
+            </div>
+        </div>
+        
+        <!-- 文献详情内容区 -->
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- 左侧文献详情 -->
+            <div class="lg:w-3/4">
+                <!-- 文献基本信息 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <h1 class="text-2xl font-bold text-gray-800">深度学习在计算机视觉中的最新进展与应用</h1>
+                        <div class="flex space-x-2">
+                            <button id="favoriteButton" class="text-gray-400 hover:text-primary transition-all-300" title="收藏">
+                                <i class="fa fa-star-o text-xl"></i>
+                            </button>
+                            <button id="shareButton" class="text-gray-400 hover:text-primary transition-all-300" title="分享">
+                                <i class="fa fa-share-alt text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap items-center gap-4 mb-6">
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">作者:</span>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="#" class="text-primary hover:text-secondary transition-all-300">张伟</a>
+                                <a href="#" class="text-primary hover:text-secondary transition-all-300">李娜</a>
+                                <a href="#" class="text-primary hover:text-secondary transition-all-300">王强</a>
+                            </div>
+                        </div>
+                        <div class="h-4 w-px bg-gray-300 hidden md:block"></div>
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">机构:</span>
+                            <a href="#" class="text-primary hover:text-secondary transition-all-300">清华大学计算机科学与技术系</a>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">发表于:</span>
+                            <a href="#" class="text-primary hover:text-secondary transition-all-300">计算机学报</a>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">发表时间:</span>
+                            <span>2025-07-15</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">卷(期):</span>
+                            <span>48(7): 1567-1589</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">DOI:</span>
+                            <a href="#" class="text-primary hover:text-secondary transition-all-300">10.11897/SP.J.1016.2025.01567</a>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">被引次数:</span>
+                            <span class="font-semibold">123</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">下载次数:</span>
+                            <span class="font-semibold">4567</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">影响因子:</span>
+                            <span class="font-semibold">4.87</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-500 mr-2">来源:</span>
+                            <span>知网</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">核心期刊</span>
+                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">开放获取</span>
+                        <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">EI收录</span>
+                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">SCI收录</span>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-3 pt-4 border-t border-gray-100">
+                        <button id="downloadButton" class="flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-all-300">
+                            <i class="fa fa-file-pdf-o mr-2"></i>
+                            下载PDF
+                        </button>
+                        <button id="citationButton" class="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all-300">
+                            <i class="fa fa-quote-right mr-2"></i>
+                            引用格式
+                        </button>
+                        <button id="relatedButton" class="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all-300">
+                            <i class="fa fa-link mr-2"></i>
+                            相关文献
+                        </button>
+                        <button id="aiAnalysisButton" class="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all-300">
+                            <i class="fa fa-lightbulb-o mr-2"></i>
+                            AI分析
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 摘要和关键词 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-semibold mb-3">摘要</h2>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-gray-700">本文综述了深度学习在计算机视觉领域的最新研究进展，包括图像分类、目标检测、图像分割、生成式模型等方向的关键技术和应用。通过对近年来代表性工作的分析，探讨了深度学习在计算机视觉中的挑战与未来发展方向。实验结果表明，深度学习方法在多个基准数据集上取得了显著的性能提升，为计算机视觉的实际应用提供了强大的技术支持。具体而言，本文首先介绍了深度学习的基本原理和发展历程，然后详细讨论了卷积神经网络、循环神经网络、生成对抗网络、Transformer等主流深度学习模型在计算机视觉中的应用。接着，分析了深度学习在医学影像分析、自动驾驶、人脸识别、遥感图像处理等领域的具体应用案例。最后，总结了深度学习在计算机视觉中面临的数据稀缺、可解释性差、计算资源需求高等挑战，并展望了未来的研究方向，包括小样本学习、自监督学习、多模态学习等新兴技术。</p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h2 class="text-xl font-semibold mb-3">关键词</h2>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">深度学习</span>
+                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">计算机视觉</span>
+                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">图像识别</span>
+                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">目标检测</span>
+                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">生成式AI</span>
+                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">卷积神经网络</span>
+                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">Transformer</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 图表展示 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4">图表展示</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="font-medium mb-2 text-center">深度学习模型在ImageNet数据集上的分类准确率</h3>
+                            <div class="h-64">
+                                <canvas id="accuracyChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="font-medium mb-2 text-center">计算机视觉研究领域分布</h3>
+                            <div class="h-64">
+                                <canvas id="fieldDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 参考文献 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4">参考文献</h2>
+                    <div class="space-y-3">
+                        <div class="flex">
+                            <span class="flex-shrink-0 w-6 text-gray-500">1.</span>
+                            <p class="ml-2 text-gray-700">Krizhevsky A, Sutskever I, Hinton G E. ImageNet classification with deep convolutional neural networks[C]//Advances in neural information processing systems. 2012: 1097-1105.</p>
+                        </div>
+                        <div class="flex">
+                            <span class="flex-shrink-0 w-6 text-gray-500">2.</span>
+                            <p class="ml-2 text-gray-700">He K, Zhang X, Ren S, et al. Deep residual learning for image recognition[C]//Proceedings of the IEEE conference on computer vision and pattern recognition. 2016: 770-778.</p>
+                        </div>
+                        <div class="flex">
+                            <span class="flex-shrink-0 w-6 text-gray-500">3.</span>
+                            <p class="ml-2 text-gray-700">Redmon J, Divvala S, Girshick R, et al. You only look once: Unified, real-time object detection[C]//Proceedings of the IEEE conference on computer vision and pattern recognition. 2016: 779-788.</p>
+                        </div>
+                        <div class="flex">
+                            <span class="flex-shrink-0 w-6 text-gray-500">4.</span>
+                            <p class="ml-2 text-gray-700">Long J, Shelhamer E, Darrell T. Fully convolutional networks for semantic segmentation[C]//Proceedings of the IEEE conference on computer vision and pattern recognition. 2015: 3431-3440.</p>
+                        </div>
+                        <div class="flex">
+                            <span class="flex-shrink-0 w-6 text-gray-500">5.</span>
+                            <p class="ml-2 text-gray-700">Goodfellow I, Pouget-Abadie J, Mirza M, et al. Generative adversarial nets[C]//Advances in neural information processing systems. 2014: 2672-2680.</p>
+                        </div>
+                        <div class="flex">
+                            <span class="flex-shrink-0 w-6 text-gray-500">6.</span>
+                            <p class="ml-2 text-gray-700">Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need[C]//Advances in neural information processing systems. 2017: 5998-6008.</p>
+                        </div>
+                        <div class="flex">
+                            <span class="flex-shrink-0 w-6 text-gray-500">7.</span>
+                            <p class="ml-2 text-gray-700">Dosovitskiy A, Beyer L, Kolesnikov A, et al. An image is worth 16x16 words: Transformers for image recognition at scale[J]. arXiv preprint arXiv:2010.11929, 2020.</p>
+                        </div>
+                        <div class="flex">
+                            <span class="flex-shrink-0 w-6 text-gray-500">8.</span>
+                            <p class="ml-2 text-gray-700">Devlin J, Chang M W, Lee K, et al. Bert: Pre-training of deep bidirectional transformers for language understanding[J]. arXiv preprint arXiv:1810.04805, 2018.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <button class="text-primary hover:text-secondary transition-all-300">
+                            查看全部24篇参考文献 <i class="fa fa-angle-down ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- AI分析结果 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold">AI分析结果</h2>
+                        <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs">AI生成</span>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <!-- 研究领域分析 -->
+                        <div>
+                            <h3 class="text-lg font-medium mb-3">研究领域分析</h3>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-gray-700 mb-3">本文属于计算机科学领域，具体涉及计算机视觉和深度学习两个子领域。根据文献内容分析，本文的研究主题与以下领域高度相关：</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">计算机视觉 (98%)</span>
+                                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">深度学习 (95%)</span>
+                                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">图像处理 (87%)</span>
+                                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">人工智能 (85%)</span>
+                                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">机器学习 (82%)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 研究热点分析 -->
+                        <div>
+                            <h3 class="text-lg font-medium mb-3">研究热点分析</h3>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-gray-700 mb-3">本文讨论的研究热点主要集中在以下几个方面：</p>
+                                <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                    <li>深度学习模型在计算机视觉中的应用与优化</li>
+                                    <li>Transformer架构在视觉任务中的创新应用</li>
+                                    <li>生成式AI在图像生成和编辑中的最新进展</li>
+                                    <li>小样本学习和自监督学习在视觉识别中的应用</li>
+                                    <li>深度学习模型的可解释性研究</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- 引用网络分析 -->
+                        <div>
+                            <h3 class="text-lg font-medium mb-3">引用网络分析</h3>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-gray-700 mb-3">本文引用了87篇相关文献，被123篇文献引用。根据引用网络分析，本文在以下研究方向上具有重要影响力：</p>
+                                <div class="h-64 flex items-center justify-center">
+                                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/107126fbf9a74bb598844f225c33ae18~tplv-a9rns2rl98-image.image?rcl=2025091513365910339DB97B0A5A173E79&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1760506704&x-signature=AQUsNrdiWA%2FqQBlv2vdcn0Aqldo%3D" 
+                                         alt="引用网络图" class="max-h-full rounded-lg">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 研究趋势预测 -->
+                        <div>
+                            <h3 class="text-lg font-medium mb-3">研究趋势预测</h3>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-gray-700 mb-3">基于本文内容和相关研究领域的发展态势，AI预测未来3-5年内该领域的研究趋势可能包括：</p>
+                                <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                    <li>多模态学习将成为计算机视觉研究的重要方向</li>
+                                    <li>小样本学习和零样本学习技术将得到进一步发展</li>
+                                    <li>深度学习模型的效率优化和轻量化设计将受到更多关注</li>
+                                    <li>AI与机器人技术的融合将推动计算机视觉在实际应用中的普及</li>
+                                    <li>可解释AI和负责任AI将成为计算机视觉研究的重要考量因素</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧边栏 -->
+            <div class="lg:w-1/4">
+                <!-- 作者信息 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4">作者信息</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-user text-gray-500 text-xl"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="font-medium">张伟</h3>
+                                <p class="text-sm text-gray-500">清华大学计算机科学与技术系</p>
+                                <p class="text-sm text-gray-500">教授，博士生导师</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">计算机视觉</span>
+                                    <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">深度学习</span>
+                                </div>
+                                <div class="mt-2 flex space-x-2">
+                                    <button class="text-sm text-primary hover:text-secondary transition-all-300">查看主页</button>
+                                    <button class="text-sm text-primary hover:text-secondary transition-all-300">发送邮件</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-user text-gray-500 text-xl"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="font-medium">李娜</h3>
+                                <p class="text-sm text-gray-500">清华大学计算机科学与技术系</p>
+                                <p class="text-sm text-gray-500">副教授</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">图像处理</span>
+                                    <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">神经网络</span>
+                                </div>
+                                <div class="mt-2 flex space-x-2">
+                                    <button class="text-sm text-primary hover:text-secondary transition-all-300">查看主页</button>
+                                    <button class="text-sm text-primary hover:text-secondary transition-all-300">发送邮件</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-user text-gray-500 text-xl"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="font-medium">王强</h3>
+                                <p class="text-sm text-gray-500">清华大学计算机科学与技术系</p>
+                                <p class="text-sm text-gray-500">博士研究生</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">目标检测</span>
+                                    <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">生成式AI</span>
+                                </div>
+                                <div class="mt-2 flex space-x-2">
+                                    <button class="text-sm text-primary hover:text-secondary transition-all-300">查看主页</button>
+                                    <button class="text-sm text-primary hover:text-secondary transition-all-300">发送邮件</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 机构信息 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4">机构信息</h2>
+                    <div class="flex items-start">
+                        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fa fa-building text-gray-500 text-xl"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="font-medium">清华大学计算机科学与技术系</h3>
+                            <p class="text-sm text-gray-500">清华大学计算机科学与技术系成立于1958年，是中国计算机科学领域的重要研究机构之一。该系拥有一支高水平的教学科研队伍，在计算机视觉、人工智能、软件工程等领域取得了一系列重要研究成果。</p>
+                            <div class="mt-2 flex space-x-2">
+                                <button class="text-sm text-primary hover:text-secondary transition-all-300">查看机构主页</button>
+                                <button class="text-sm text-primary hover:text-secondary transition-all-300">查看相关研究</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 期刊信息 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4">期刊信息</h2>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="font-medium mb-2">计算机学报</h3>
+                        <p class="text-sm text-gray-500 mb-2">《计算机学报》是中国计算机领域的顶级学术期刊，由中国计算机学会主办，创刊于1978年。该期刊主要刊登计算机科学理论、计算机应用、计算机系统结构等方面的高质量学术论文。</p>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                                <span class="text-gray-500">ISSN:</span>
+                                <span>0254-4164</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">影响因子:</span>
+                                <span class="font-semibold">4.87</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">出版周期:</span>
+                                <span>月刊</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">收录情况:</span>
+                                <span>SCI, EI, 核心期刊</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex space-x-2">
+                            <button class="text-sm text-primary hover:text-secondary transition-all-300">查看期刊主页</button>
+                            <button class="text-sm text-primary hover:text-secondary transition-all-300">浏览更多期刊文章</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 相关文献推荐 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4">相关文献推荐</h2>
+                    <div class="space-y-4">
+                        <div class="p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-all-300 cursor-pointer">
+                            <h3 class="font-medium text-primary hover:text-secondary transition-all-300">基于Transformer的视觉识别研究进展</h3>
+                            <div class="flex flex-wrap text-xs text-gray-500 mt-1">
+                                <span>陈明, 赵静</span>
+                                <span class="mx-1">|</span>
+                                <span>软件学报</span>
+                                <span class="mx-1">|</span>
+                                <span>2025</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-all-300 cursor-pointer">
+                            <h3 class="font-medium text-primary hover:text-secondary transition-all-300">深度学习在医学影像分析中的应用</h3>
+                            <div class="flex flex-wrap text-xs text-gray-500 mt-1">
+                                <span>李华, 王芳</span>
+                                <span class="mx-1">|</span>
+                                <span>计算机应用</span>
+                                <span class="mx-1">|</span>
+                                <span>2025</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-all-300 cursor-pointer">
+                            <h3 class="font-medium text-primary hover:text-secondary transition-all-300">生成式对抗网络的最新研究进展</h3>
+                            <div class="flex flex-wrap text-xs text-gray-500 mt-1">
+                                <span>刘洋, 张敏</span>
+                                <span class="mx-1">|</span>
+                                <span>自动化学报</span>
+                                <span class="mx-1">|</span>
+                                <span>2024</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-all-300 cursor-pointer">
+                            <h3 class="font-medium text-primary hover:text-secondary transition-all-300">小样本学习在计算机视觉中的应用</h3>
+                            <div class="flex flex-wrap text-xs text-gray-500 mt-1">
+                                <span>张强, 李明</span>
+                                <span class="mx-1">|</span>
+                                <span>计算机研究与发展</span>
+                                <span class="mx-1">|</span>
+                                <span>2024</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-all-300 cursor-pointer">
+                            <h3 class="font-medium text-primary hover:text-secondary transition-all-300">计算机视觉在自动驾驶中的应用研究</h3>
+                            <div class="flex flex-wrap text-xs text-gray-500 mt-1">
+                                <span>王强, 张伟</span>
+                                <span class="mx-1">|</span>
+                                <span>中国科学：信息科学</span>
+                                <span class="mx-1">|</span>
+                                <span>2024</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <button class="text-primary hover:text-secondary transition-all-300">
+                            查看更多相关文献 <i class="fa fa-angle-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 引用统计 -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-xl font-semibold mb-4">引用统计</h2>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-gray-600">总被引次数</span>
+                            <span class="text-2xl font-bold text-primary">123</span>
+                        </div>
+                        <div class="h-48">
+                            <canvas id="citationTrendChart"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                            <div>
+                                <div class="text-sm text-gray-500">2025年</div>
+                                <div class="font-semibold">78</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-500">2024年</div>
+                                <div class="font-semibold">32</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-500">2023年</div>
+                                <div class="font-semibold">13</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-primary text-white py-8 mt-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- 关于我们 -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">关于我们</h4>
+                    <p class="text-gray-300 text-sm">学术检索助手是一个专业的学术文献检索平台，致力于为全球科研人员提供高效、精准的学术资源检索服务。</p>
+                </div>
+                
+                <!-- 快速链接 -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">快速链接</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="index.html" class="text-gray-300 hover:text-white transition-all-300">首页</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">高级搜索</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">AI分析</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">个人中心</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">帮助中心</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 资源分类 -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">资源分类</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">期刊论文</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">会议论文</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">学位论文</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">图书</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-all-300">专利</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 联系我们 -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">联系我们</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope-o mr-2"></i>
+                            <span>support@academicsearch.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-phone mr-2"></i>
+                            <span>400-123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-map-marker mr-2"></i>
+                            <span>北京市海淀区中关村南大街5号</span>
+                        </li>
+                    </ul>
+                    <div class="mt-4 flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white transition-all-300">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-all-300">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-all-300">
+                            <i class="fa fa-github text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-all-300">
+                            <i class="fa fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-blue-800 mt-8 pt-6 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm text-gray-400">© 2025 学术检索助手. 保留所有权利.</p>
+                <div class="mt-4 md:mt-0 flex space-x-4 text-sm">
+                    <a href="#" class="text-gray-400 hover:text-white transition-all-300">隐私政策</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-all-300">使用条款</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-all-300">版权声明</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 用户菜单切换
+        document.getElementById('userMenuButton').addEventListener('click', function() {
+            const menu = document.getElementById('userMenu');
+            menu.classList.toggle('hidden');
+        });
+        
+        // 点击页面其他地方关闭用户菜单
+        document.addEventListener('click', function(event) {
+            const userMenuButton = document.getElementById('userMenuButton');
+            const userMenu = document.getElementById('userMenu');
+            
+            if (!userMenuButton.contains(event.target) && !userMenu.contains(event.target)) {
+                userMenu.classList.add('hidden');
+            }
+        });
+        
+        // 收藏按钮点击事件
+        document.getElementById('favoriteButton').addEventListener('click', function() {
+            this.classList.toggle('fa-star-o');
+            this.classList.toggle('fa-star');
+            this.classList.toggle('text-gray-400');
+            this.classList.toggle('text-yellow-500');
+            
+            const isFavorite = this.classList.contains('fa-star');
+            alert(isFavorite ? '已添加到收藏夹！' : '已从收藏夹移除！');
+        });
+        
+        // 下载PDF按钮点击事件
+        document.getElementById('downloadButton').addEventListener('click', function() {
+            alert('PDF下载已开始，请稍候...');
+        });
+        
+        // 引用格式按钮点击事件
+        document.getElementById('citationButton').addEventListener('click', function() {
+            // 创建引用格式弹窗
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold">引用格式</h3>
+                        <button class="text-gray-500 hover:text-gray-700" id="closeCitationModal">
+                            <i class="fa fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-medium mb-2">APA格式</h4>
+                            <div class="bg-gray-50 p-3 rounded-lg text-sm">
+                                张伟, 李娜, 王强. (2025). 深度学习在计算机视觉中的最新进展与应用. <i>计算机学报</i>, 48(7), 1567-1589. https://doi.org/10.11897/SP.J.1016.2025.01567
+                            </div>
+                            <button class="mt-2 text-sm text-primary hover:text-secondary flex items-center" onclick="copyCitation(this)">
+                                <i class="fa fa-copy mr-1"></i> 复制
+                            </button>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-2">MLA格式</h4>
+                            <div class="bg-gray-50 p-3 rounded-lg text-sm">
+                                张伟, 李娜, 王强. "深度学习在计算机视觉中的最新进展与应用." <i>计算机学报</i> 48.7 (2025): 1567-1589. Print.
+                            </div>
+                            <button class="mt-2 text-sm text-primary hover:text-secondary flex items-center" onclick="copyCitation(this)">
+                                <i class="fa fa-copy mr-1"></i> 复制
+                            </button>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-2">Chicago格式</h4>
+                            <div class="bg-gray-50 p-3 rounded-lg text-sm">
+                                张伟, 李娜, 王强. 2025. "深度学习在计算机视觉中的最新进展与应用." <i>计算机学报</i> 48 (7): 1567-1589.
+                            </div>
+                            <button class="mt-2 text-sm text-primary hover:text-secondary flex items-center" onclick="copyCitation(this)">
+                                <i class="fa fa-copy mr-1"></i> 复制
+                            </button>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-2">GB/T 7714格式</h4>
+                            <div class="bg-gray-50 p-3 rounded-lg text-sm">
+                                张伟, 李娜, 王强. 深度学习在计算机视觉中的最新进展与应用[J]. 计算机学报, 2025, 48(7): 1567-1589. DOI: 10.11897/SP.J.1016.2025.01567
+                            </div>
+                            <button class="mt-2 text-sm text-primary hover:text-secondary flex items-center" onclick="copyCitation(this)">
+                                <i class="fa fa-copy mr-1"></i> 复制
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+            
+            // 关闭弹窗
+            document.getElementById('closeCitationModal').addEventListener('click', function() {
+                document.body.removeChild(modal);
+                document.body.style.overflow = '';
+            });
+        });
+        
+        // 复制引用格式函数
+        function copyCitation(button) {
+            const citationText = button.parentElement.querySelector('.bg-gray-50').innerText;
+            navigator.clipboard.writeText(citationText).then(() => {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fa fa-check mr-1"></i> 已复制';
+                button.disabled = true;
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 2000);
+            });
+        }
+        
+        // 分享按钮点击事件
+        document.getElementById('shareButton').addEventListener('click', function() {
+            // 创建分享弹窗
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold">分享文献</h3>
+                        <button class="text-gray-500 hover:text-gray-700" id="closeShareModal">
+                            <i class="fa fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">分享链接</label>
+                            <div class="flex">
+                                <input type="text" value="https://academicsearch.com/paper/123456" readonly
+                                       class="flex-1 py-2 px-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <button class="px-4 py-2 bg-primary text-white rounded-r-lg hover:bg-secondary transition-all-300" onclick="copyShareLink(this)">
+                                    <i class="fa fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">社交媒体分享</label>
+                            <div class="flex space-x-4">
+                                <button class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center hover:bg-blue-700 transition-all-300">
+                                    <i class="fa fa-weixin"></i>
+                                </button>
+                                <button class="w-10 h-10 bg-red-600 text-white rounded-full flex items-center justify-center hover:bg-red-700 transition-all-300">
+                                    <i class="fa fa-weibo"></i>
+                                </button>
+                                <button class="w-10 h-10 bg-blue-400 text-white rounded-full flex items-center justify-center hover:bg-blue-500 transition-all-300">
+                                    <i class="fa fa-qq"></i>
+                                </button>
+                                <button class="w-10 h-10 bg-green-600 text-white rounded-full flex items-center justify-center hover:bg-green-700 transition-all-300">
+                                    <i class="fa fa-link"></i>
+                                </button>
+                                <button class="w-10 h-10 bg-blue-800 text-white rounded-full flex items-center justify-center hover:bg-blue-900 transition-all-300">
+                                    <i class="fa fa-linkedin"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+            
+            // 关闭弹窗
+            document.getElementById('closeShareModal').addEventListener('click', function() {
+                document.body.removeChild(modal);
+                document.body.style.overflow = '';
+            });
+        });
+        
+        // 复制分享链接函数
+        function copyShareLink(button) {
+            const linkInput = button.parentElement.querySelector('input');
+            linkInput.select();
+            document.execCommand('copy');
+            
+            const originalIcon = button.innerHTML;
+            button.innerHTML = '<i class="fa fa-check"></i>';
+            setTimeout(() => {
+                button.innerHTML = originalIcon;
+            }, 2000);
+        }
+        
+        // 相关文献按钮点击事件
+        document.getElementById('relatedButton').addEventListener('click', function() {
+            alert('正在加载相关文献，请稍候...');
+        });
+        
+        // AI分析按钮点击事件
+        document.getElementById('aiAnalysisButton').addEventListener('click', function() {
+            // 滚动到AI分析结果部分
+            const aiAnalysisSection = document.querySelector('.bg-white.rounded-xl.shadow-sm.p-6.mb-6:last-of-type');
+            aiAnalysisSection.scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        // 深度学习模型准确率图表
+        const accuracyCtx = document.getElementById('accuracyChart').getContext('2d');
+        const accuracyChart = new Chart(accuracyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['AlexNet', 'VGG-16', 'ResNet-50', 'Inception-v3', 'MobileNet', 'EfficientNet', 'Vision Transformer'],
+                datasets: [{
+                    label: 'Top-1准确率 (%)',
+                    data: [57.1, 71.5, 76.0, 77.9, 70.6, 84.3, 86.7],
+                    backgroundColor: '#2b6cb0',
+                    borderColor: '#1a365d',
+                    borderWidth: 1
+                }, {
+                    label: 'Top-5准确率 (%)',
+                    data: [80.2, 90.0, 92.9, 93.7, 89.5, 97.0, 98.2],
+                    backgroundColor: '#4299e1',
+                    borderColor: '#2b6cb0',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: '准确率 (%)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // 计算机视觉研究领域分布图表
+        const fieldDistributionCtx = document.getElementById('fieldDistributionChart').getContext('2d');
+        const fieldDistributionChart = new Chart(fieldDistributionCtx, {
+            type: 'pie',
+            data: {
+                labels: ['图像分类', '目标检测', '图像分割', '生成式模型', '视频分析', '其他'],
+                datasets: [{
+                    data: [25, 20, 18, 15, 12, 10],
+                    backgroundColor: [
+                        '#1a365d',
+                        '#2b6cb0',
+                        '#4299e1',
+                        '#63b3ed',
+                        '#90cdf4',
+                        '#bee3f8'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                    }
+                }
+            }
+        });
+        
+        // 引用趋势图表
+        const citationTrendCtx = document.getElementById('citationTrendChart').getContext('2d');
+        const citationTrendChart = new Chart(citationTrendCtx, {
+            type: 'line',
+            data: {
+                labels: ['2023-Q3', '2023-Q4', '2024-Q1', '2024-Q2', '2024-Q3', '2024-Q4', '2025-Q1', '2025-Q2'],
+                datasets: [{
+                    label: '被引次数',
+                    data: [2, 3, 5, 8, 12, 15, 32, 46],
+                    borderColor: '#1a365d',
+                    backgroundColor: 'rgba(26, 54, 93, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: '被引次数'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
